@@ -1,0 +1,55 @@
+# ===== 构建产物 =====
+# 不带前导斜杠的模式会匹配任意层级，因此也覆盖 tests/bin、tools/ReportPredicate/obj。
+bin/
+obj/
+dist/
+
+*.dll
+*.pdb
+*.exe
+*.zip
+*.tmp
+*.FileListAbsolute.txt
+*.AssemblyAttributes.cs
+
+# ===== Visual Studio / MSBuild =====
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.csproj.user
+
+# ===== 回归产物 =====
+TestResults/
+*.trx
+
+# ===== 仅供本地使用的目录 =====
+# tools/ 从 easy 系列共享同步而来，docs/ 为发布与内部验收文档，
+# 二者只在本地维护，不进入版本库。
+tools/
+tests/
+docs/
+
+# ===== 本地数据与导出 =====
+# 插件运行时数据位于 %LOCALAPPDATA%\EasyWireNumber，本身不在仓库内；
+# 这里只防止调试时导出的副本被误提交。
+naming-v1.xml
+awg-mapping.txt
+*.xlsx
+
+# ===== 第三方参考材料 =====
+# example/ 下是网页存档、示例 DLL、反编译文本与第三方排列方案（.emc），
+# 权利归原权利人，不随仓库分发。
+# 构建和回归测试均不使用此目录。
+example/*
+
+# ===== 系统与编辑器 =====
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
