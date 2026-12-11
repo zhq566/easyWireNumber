@@ -206,7 +206,8 @@ namespace EasyWireNumber
             var locateMenu=new ContextMenuStrip();
             grid.Disposed+=(sender,args)=>locateMenu.Dispose();
             DataGridViewRow locateRow=null;
-            locateMenu.Items.Add("定位连接点",null,(sender,args)=>{
+            locateMenu.Items.Add("全选",null,(sender,args)=>SelectVisibleRows());
+            var locateItem=locateMenu.Items.Add("定位连接点",null,(sender,args)=>{
                 string stage="建立锁作用域";
                 try { using(var step=new LockingStep()) {
                     stage="核对活动项目";
@@ -240,8 +241,8 @@ namespace EasyWireNumber
                 var row=grid.Rows[e.RowIndex];
                 if(!(row.Tag is Snapshot))return;
                 if(!row.Selected){grid.ClearSelection();row.Selected=true;}
-                if(grid.SelectedRows.Count!=1)return;
-                locateRow=row;
+                locateItem.Enabled=grid.SelectedRows.Count==1;
+                locateRow=locateItem.Enabled ? row : null;
                 locateMenu.Show(grid,grid.PointToClient(Cursor.Position));
             };
             string[] titles = { "页", "原线号", "预览线号", "源", "目标", "截面积", "颜色／编号", DescriptionColumn, "源端部处理", "目标端部处理", "位置" };

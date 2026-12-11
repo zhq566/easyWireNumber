@@ -15,6 +15,28 @@ namespace EasyWireNumber
         readonly ComboBox batchColumn=new ComboBox { DropDownStyle=ComboBoxStyle.DropDownList, Width=98 };
         readonly TextBox batchValue=new TextBox {Width=86};
         IEnumerable<DataGridViewRow> VisibleRows() {return grid.Rows.Cast<DataGridViewRow>().Where(r=>r.Visible && r.Tag is Snapshot);}
+        const int SelectAllHotkey=0x4577;
+        bool selectAllRegistered;
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr window,int id,uint modifiers,uint key);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr window,int id);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetFocus();
+        protected override void OnActivated(EventArgs e){base.OnActivated(e);if(!selectAllRegistered)selectAllRegistered=RegisterHotKey(Handle,SelectAllHotkey,0x4002,(uint)Keys.A);}
+        void ReleaseSelectAll(){if(selectAllRegistered && IsHandleCreated)UnregisterHotKey(Handle,SelectAllHotkey);selectAllRegistered=false;}
+        protected override void OnDeactivate(EventArgs e){ReleaseSelectAll();base.OnDeactivate(e);}
+        protected override void OnHandleDestroyed(EventArgs e){ReleaseSelectAll();base.OnHandleDestroyed(e);}
+        void SelectVisibleRows(){grid.Focus();grid.ClearSelection();int count=0;foreach(var row in VisibleRows()){row.Selected=true;count++;}status.Text="已选中当前视图的全部 "+count+" 行。";}
+        protected override void WndProc(ref Message m){
+            if(m.Msg==0x0312 && m.WParam.ToInt32()==SelectAllHotkey){
+                if(selectAllRegistered && ContainsFocus){
+                    var focus=FromChildHandle(GetFocus());
+                    if(focus is TextBoxBase text)text.SelectAll();
+                    else if(focus is ComboBox combo && combo.DropDownStyle!=ComboBoxStyle.DropDownList)combo.SelectAll();
+                    else if(grid.CanFocus)SelectVisibleRows();
+                }
+                return;
+            }
+            base.WndProc(ref m);
+        }
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if(keyData == (Keys.Control | Keys.A))
@@ -25,11 +47,7 @@ namespace EasyWireNumber
                     (combo != null && (combo.DroppedDown || combo.DropDownStyle != ComboBoxStyle.DropDownList));
                 if(!textInput && !(grid.ContainsFocus && grid.IsCurrentCellInEditMode) && grid.CanFocus)
                 {
-                    grid.Focus();
-                    grid.ClearSelection();
-                    int count = 0;
-                    foreach(var row in VisibleRows()) { row.Selected = true; count++; }
-                    status.Text = "已选中当前视图的全部 " + count + " 行。";
+                    SelectVisibleRows();
                     return true;
                 }
             }
