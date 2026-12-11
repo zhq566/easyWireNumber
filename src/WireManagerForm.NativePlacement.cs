@@ -31,7 +31,9 @@ namespace EasyWireNumber {
     settings.SetNumericSetting(modePath,mode,0);settings.SetBoolSetting(alignPath,false,0);
     if(settings.GetNumericSetting(modePath,0)!=mode||settings.GetBoolSetting(alignPath,0))throw new InvalidOperationException("未确认临时方案的放置设置，已停止。");new ConnectionService().PlaceConnectionDefinitionPoints(batch,tmp,true);}
    finally{if(copied){settings.SetScheme(original);if(settings.GetLastUsed()!=original)settings.SetLastUsed(original);settings.RemoveScheme(tmp);}}
-   var after=Points(project.Pages).ToArray();LoadScope(local?Points(new[]{page}):after);status.Text=PlacementModes[mode]+"：新增 "+after.Count(p=>!ids.Contains(p.ToStringIdentifier()))+" 个定义点"+skipped;
+   var after=Points(project.Pages).ToArray();var fresh=after.Where(p=>!ids.Contains(p.ToStringIdentifier())&&(!local||p.Page.Equals(page))).ToArray();
+   string optimization=mode==1&&fresh.Length>0?OptimizeBends(fresh,after):"";
+   LoadScope(local?Points(new[]{page}):after);status.Text=PlacementModes[mode]+"：新增 "+fresh.Length+" 个定义点"+optimization+skipped;
   }
  }
 }

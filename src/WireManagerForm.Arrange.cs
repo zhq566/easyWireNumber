@@ -150,6 +150,8 @@ namespace EasyWireNumber
             var wanted=SelectedPagesOrOpen().Where(p=>p.IsValid && p.Project.Equals(project)).Distinct().ToArray();
             if(wanted.Length==0){status.Text="请先选择要对齐的图纸页。";return;}
             var after=Points(wanted).ToArray();
+            var optimization = OptimizeBends(after, after);
+            after = Points(wanted).ToArray();
             var targets = BuildArrangeTargets(after);
             var protectedCount = targets.Count(t => t.Protected);
             // Manual points join their device group so they anchor the baseline, but
@@ -193,13 +195,13 @@ namespace EasyWireNumber
                 reasons.Add(Label(outcome.Key, byKey) + "：" + outcome.Reason);
             foreach (var target in targets.Where(t => t.Group == null && !t.Protected))
                 reasons.Add(Label(target.Model.Key, byKey) + "：" + target.GroupReason);
-            var text = "按设备出线移动 " + moved + " 个，手动保护 " + protectedCount + " 个。";
+            var text = "按设备出线移动 " + moved + " 个，手动保护 " + protectedCount + " 个" + optimization + "。";
             if (reasons.Count > 0)
                 text += " 未对齐 " + reasons.Count + " 项：" + string.Join("；", reasons.Take(6).ToArray()) + (reasons.Count > 6 ? " 等。" : "。");
             text += " 已重新读取预览。";
             LoadScope(Points(wanted));
             status.Text = text;
-            if(reasons.Count>0)statusDetails="按设备出线移动 "+moved+" 个，手动保护 "+protectedCount+" 个。未对齐 "+reasons.Count+" 项：\r\n"+string.Join("\r\n",reasons);
+            if(reasons.Count>0)statusDetails="按设备出线移动 "+moved+" 个，手动保护 "+protectedCount+" 个"+optimization+"。未对齐 "+reasons.Count+" 项：\r\n"+string.Join("\r\n",reasons);
         }
 
         static string[] WireIdentity(ConnectionDefinitionPoint p)
